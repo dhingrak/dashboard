@@ -7,14 +7,14 @@ replicaCount: 2
 
 # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:
-  repository: kdkunal/dashboard
+  repository: registry.gitlab.com/kdhingra1-group/dashboard
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "0.0.4"
+  tag: "00e8d2b1"
 
 # This is for the secretes for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
-imagePullSecrets: []
+imagePullSecrets: gitlab-registry
 # This is to override the chart name.
 nameOverride: ""
 fullnameOverride: ""
