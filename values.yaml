@@ -39,10 +39,19 @@ podAnnotations: {}
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
 podLabels: {}
 
-podSecurityContext: {}
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
   # fsGroup: 2000
 
-securityContext: {}
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
   # capabilities:
   #   drop:
   #   - ALL
@@ -91,12 +100,13 @@ resources:
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 livenessProbe:
   httpGet:
-    path: /
+    path: /healthz   # process is up; deliberately independent of the database
     port: http
 readinessProbe:
   httpGet:
-    path: /
+    path: /readyz    # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
     port: http
+  periodSeconds: 5
 
 # This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
@@ -124,3 +134,34 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+# ---------------------------------------------------------------------------
+# Database (PostgreSQL StatefulSet) and application secrets
+# ---------------------------------------------------------------------------
+# The Secret is NOT managed by this chart (it must never live in Git). Create it before the first sync:
+#   kubectl -n default create secret generic printforge-secrets \
+#     --from-literal=postgres-password="$(openssl rand -hex 16)" \
+#     --from-literal=admin-token="$(openssl rand -hex 24)"
+secretName: printforge-secrets
+
+postgres:
+  enabled: true            # set false to use an external database; then set database.host
+  image:
+    repository: postgres
+    tag: 16-alpine
+  storage: 1Gi
+  storageClassName: ""     # empty = cluster default (minikube: "standard")
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+database:
+  host: ""                 # empty = the in-chart postgres Service
+  port: 5432
+  name: printforge
+  user: printforge
+
+# Deny all ingress to Postgres except from the app pods and the migrate job.
+# Note: minikube's default CNI does not enforce NetworkPolicy (start with --cni=calico to enforce).
+networkPolicy:
+  enabled: false

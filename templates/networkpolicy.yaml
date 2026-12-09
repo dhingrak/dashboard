@@ -1,0 +1,23 @@
+{{- if and .Values.networkPolicy.enabled .Values.postgres.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "dashboard.fullname" . }}-postgres
+  labels:
+    {{- include "dashboard.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "dashboard.componentSelectorLabels" (dict "ctx" . "component" "postgres") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "dashboard.selectorLabels" . | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "dashboard.componentSelectorLabels" (dict "ctx" . "component" "db-migrate") | nindent 14 }}
+      ports:
+        - port: 5432
+{{- end }}

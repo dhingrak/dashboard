@@ -4,6 +4,8 @@ metadata:
   name: {{ include "dashboard.fullname" . }}
   labels:
     {{- include "dashboard.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"   # after postgres (0) and the migrate job (1)
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -39,6 +41,14 @@ spec:
             - name: http
               containerPort: {{ .Values.containerPort }}
               protocol: TCP
+          env:
+            {{- include "dashboard.dbEnv" . | nindent 12 }}
+            - name: ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: admin-token
+                  optional: true   # admin API stays disabled when absent
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
