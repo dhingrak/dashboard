@@ -102,14 +102,9 @@ livenessProbe:
   httpGet:
     path: /healthz # process is up; deliberately independent of the database
     port: http
-# readinessProbe:
-#   httpGet:
-#     path: /readyz # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
-#     port: http
-#   periodSeconds: 5
 readinessProbe:
   httpGet:
-    path: /testing # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
+    path: /readyz # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
     port: http
   periodSeconds: 5
 
@@ -166,7 +161,18 @@ database:
   name: printforge
   user: printforge
 
-# Seconds before a stalled Deployment rollout is marked failed (Degraded in Argo CD). Kubernetes default is 600.
+# Argo Rollouts blue-green strategy (replaces the plain Deployment).
+rollout:
+  # false = green is deployed behind the preview Service and waits for: kubectl argo rollouts promote <name>
+  autoPromotionEnabled: false
+  # How long the old (blue) ReplicaSet stays up after promotion, for instant rollback.
+  scaleDownDelaySeconds: 30
+  # Replicas for green while it is in preview (empty = same as replicaCount). Set to 1 to save resources on minikube.
+  previewReplicaCount: 1
+  revisionHistoryLimit: 2
+  previewServiceType: ClusterIP
+
+# Seconds before a stalled rollout rollout is marked failed (Degraded in Argo CD). Kubernetes default is 600.
 progressDeadlineSeconds: 60
 
 # Deny all ingress to Postgres except from the app pods and the migrate job.

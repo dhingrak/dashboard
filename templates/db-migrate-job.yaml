@@ -1,5 +1,5 @@
 # Applies SQL migrations and idempotent seed data using the app image.
-# Argo CD runs it as a Sync hook in wave 1: after Postgres is healthy (wave 0), before the Deployment (wave 2).
+# Argo CD runs it as a Sync hook in wave 1: after Postgres is healthy (wave 0), before the Rollout (wave 2).
 # BeforeHookCreation recreates it on every sync, which avoids the immutable-Job-spec problem when the image tag changes.
 apiVersion: batch/v1
 kind: Job

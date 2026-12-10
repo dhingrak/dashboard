@@ -1,5 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ include "dashboard.fullname" . }}
   labels:
@@ -8,12 +8,22 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"   # after postgres (0) and the migrate job (1)
 spec:
   progressDeadlineSeconds: {{ .Values.progressDeadlineSeconds }}
+  revisionHistoryLimit: {{ .Values.rollout.revisionHistoryLimit }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
       {{- include "dashboard.selectorLabels" . | nindent 6 }}
+  strategy:
+    blueGreen:
+      activeService: {{ include "dashboard.fullname" . }}
+      previewService: {{ include "dashboard.fullname" . }}-preview
+      autoPromotionEnabled: {{ .Values.rollout.autoPromotionEnabled }}
+      scaleDownDelaySeconds: {{ .Values.rollout.scaleDownDelaySeconds }}
+      {{- with .Values.rollout.previewReplicaCount }}
+      previewReplicaCount: {{ . }}
+      {{- end }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -26,7 +36,6 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
-      revisionHistoryLimit: 2
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
