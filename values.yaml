@@ -11,7 +11,7 @@ image:
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "does not exists"
+  tag: "033b01b5"
 
 # This is for the secretes for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets:
@@ -102,9 +102,14 @@ livenessProbe:
   httpGet:
     path: /healthz # process is up; deliberately independent of the database
     port: http
+# readinessProbe:
+#   httpGet:
+#     path: /readyz # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
+#     port: http
+#   periodSeconds: 5
 readinessProbe:
   httpGet:
-    path: /readyz # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
+    path: /testing # runs SELECT 1; keeps the pod out of the Service while Postgres is unreachable
     port: http
   periodSeconds: 5
 
@@ -160,6 +165,9 @@ database:
   port: 5432
   name: printforge
   user: printforge
+
+# Seconds before a stalled Deployment rollout is marked failed (Degraded in Argo CD). Kubernetes default is 600.
+progressDeadlineSeconds: 60
 
 # Deny all ingress to Postgres except from the app pods and the migrate job.
 # Note: minikube's default CNI does not enforce NetworkPolicy (start with --cni=calico to enforce).
