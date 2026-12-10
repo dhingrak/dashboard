@@ -22,7 +22,7 @@ spec:
       autoPromotionEnabled: {{ .Values.rollout.autoPromotionEnabled }}
       scaleDownDelaySeconds: {{ .Values.rollout.scaleDownDelaySeconds }}
       {{- with .Values.rollout.previewReplicaCount }}
-      previewReplicaCount: {{ .Values.replicaCount }}
+      previewReplicaCount: {{ . }}
       {{- end }}
   template:
     metadata:

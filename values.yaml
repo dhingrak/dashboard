@@ -167,8 +167,8 @@ rollout:
   autoPromotionEnabled: false
   # How long the old (blue) ReplicaSet stays up after promotion, for instant rollback.
   scaleDownDelaySeconds: 30
-  # Replicas for green while it is in preview (empty = same as replicaCount). Set to 1 to save resources on minikube.
-  previewReplicaCount: 1
+  # Replicas for green while it is in preview. Empty = same as replicaCount. Optionally set a lower number (e.g. 1) to use fewer resources.
+  previewReplicaCount:
   revisionHistoryLimit: 2
   previewServiceType: ClusterIP
 
